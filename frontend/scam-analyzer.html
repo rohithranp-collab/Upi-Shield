@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scam Message Analyzer – UPI Shield</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300E5C3' stroke-width='2'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z' fill='%23070B14'/%3E%3Cpath d='M9 12l2 2 4-4'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-page="scam-analyzer">
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        </span>
+        <span>UPI Shield</span>
+      </a>
+      <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html" data-i18n="nav_home">Home</a></li>
+        <li><a href="pay.html" data-i18n="nav_pay">Pay</a></li>
+        <li><a href="checker.html" data-i18n="nav_checker">Live Checker</a></li>
+        <li><a href="dashboard.html" data-i18n="nav_dashboard">Dashboard</a></li>
+        <li><a href="analyst.html" data-i18n="nav_analyst">Analyst Panel</a></li>
+        <li><a href="performance.html" data-i18n="nav_metrics">Model Metrics</a></li>
+        <li><a href="scam-analyzer.html" class="active" data-i18n="nav_scam">Scam Analyzer</a></li>
+        <li><a href="about.html" data-i18n="nav_about">How It Works</a></li>
+      </ul>
+      <div class="nav-controls">
+        <button id="navStatusPill" class="status-pill" type="button" title="Backend connection status">
+          <span class="status-pill-dot" aria-hidden="true"></span>
+          <span id="navStatusText" data-i18n="status_demo">Demo mode</span>
+        </button>
+        <select id="langSwitcher" class="lang-select" aria-label="Language">
+          <option value="en">EN · English</option>
+          <option value="hi">HI · हिन्दी</option>
+          <option value="kn">KN · ಕನ್ನಡ</option>
+        </select>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle dark or light theme">☀️</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="sim-pay-banner" role="note">
+    <strong>Privacy &amp; Safety:</strong> Personal UPI IDs and phone numbers are masked automatically before AI analysis. AI explanations are guidance, not a legal verdict.
+  </div>
+
+  <div id="offlineBanner" class="offline-banner" role="status" aria-live="polite">
+    <div class="demo-badge-pill">
+      <span data-i18n="demo_banner">Demo mode: showing sample results. Run the backend locally for live ML scoring.</span>
+      <button type="button" id="retryBackendBtn" data-i18n="retry_live">Retry Live</button>
+    </div>
+  </div>
+
+  <main class="container page-enter">
+    <div class="page-header">
+      <div>
+        <h1 data-i18n="scam_title">AI Scam Message Analyzer</h1>
+        <p data-i18n="scam_sub">Paste a suspicious SMS, WhatsApp forward, email, or UPI collect note to detect scam patterns, highlight red-flag phrases, and get advice in English, Hindi, or Kannada.</p>
+      </div>
+      <span class="badge badge-approve">PII Masking + Prompt-Injection Guard</span>
+    </div>
+
+    <div class="grid-2">
+      <!-- Input Card -->
+      <section class="card">
+        <h2 class="card-title">Paste Suspicious Message</h2>
+        <p class="card-subtitle">Pick one of the 4 example messages or paste your own text below.</p>
+
+        <div class="preset-grid">
+          <button type="button" class="preset-btn" data-scam-preset="kyc" data-risk="block">
+            <strong>Fake KYC SMS</strong>
+            <span>Account suspension + phishing URL</span>
+          </button>
+          <button type="button" class="preset-btn" data-scam-preset="qr_refund" data-risk="block">
+            <strong>OLX QR / Refund Scam</strong>
+            <span>"Scan QR &amp; enter PIN to receive"</span>
+          </button>
+          <button type="button" class="preset-btn" data-scam-preset="lottery" data-risk="block">
+            <strong>Cashback / Collect Trap</strong>
+            <span>Fake ₹25,000 reward + collect request</span>
+          </button>
+          <button type="button" class="preset-btn" data-scam-preset="safe" data-risk="approve">
+            <strong>Genuine Bank SMS</strong>
+            <span>Normal debit alert (Safe)</span>
+          </button>
+        </div>
+
+        <form id="scamAnalyzerForm" novalidate>
+          <div class="form-group">
+            <label for="scamMessageInput">Message Content (SMS / WhatsApp / Email / Collect Note)</label>
+            <textarea
+              id="scamMessageInput"
+              class="form-control"
+              rows="6"
+              placeholder="Paste the message here..."
+              required
+            ></textarea>
+          </div>
+          <div id="scamFormError" class="form-error" role="alert"></div>
+          <div class="mt-2" style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="submit" id="analyzeMsgBtn" class="btn btn-primary" style="flex:1;" data-i18n="analyze_msg_btn">
+              Analyze Message
+            </button>
+            <button type="button" id="clearScamBtn" class="btn btn-outline">Clear</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Structured Verdict Card -->
+      <section class="card" id="scamResultCard" aria-live="polite">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <h2 class="card-title" style="margin-bottom:2px;">Verdict &amp; Red Flags</h2>
+            <span id="scamProviderTag" class="badge badge-neutral" style="font-size:0.7rem;">Ready</span>
+          </div>
+          <span id="scamLabelBadge" class="badge badge-neutral badge-lg">NOT ANALYZED</span>
+        </div>
+
+        <div id="scamResultEmpty" class="empty-state mt-2">
+          <div class="empty-state-icon">📩</div>
+          <strong>Ready to inspect suspicious text</strong>
+          <div style="font-size:0.84rem; margin-top:4px;">Select one of the 4 quick examples on the left or paste any message to classify it as Safe, Suspicious, or Scam.</div>
+        </div>
+
+        <div id="scamResultBody" style="display:none;" class="mt-2">
+          <div class="grid-2" style="gap:10px;">
+            <div class="mini-metric">
+              <span class="lbl">Detected Scam Type</span>
+              <span class="val" id="scamTypeVal">Fake KYC</span>
+            </div>
+            <div class="mini-metric">
+              <span class="lbl">Confidence Meter</span>
+              <span class="val" id="scamConfidenceVal">96%</span>
+              <div class="conf-bar-track"><div id="scamConfBarFill" class="conf-bar-fill" style="width:96%;"></div></div>
+            </div>
+          </div>
+
+          <div class="mt-2">
+            <h3 class="card-title" style="font-size:0.92rem;">Highlighted Red-Flag Phrases (Privacy-Masked)</h3>
+            <div id="scamHighlightedBox" class="case-report-box" style="margin:6px 0 0; max-height:140px;"></div>
+          </div>
+
+          <div class="mt-2">
+            <h3 class="card-title" style="font-size:0.92rem;">Red Flags Identified</h3>
+            <ul id="scamRedFlagsList" class="reasons-list"></ul>
+          </div>
+
+          <div class="callout mt-2">
+            <strong style="display:block; margin-bottom:4px;">Recommended Safety Action</strong>
+            <p id="scamAdviceText" style="margin:0; font-size:0.88rem;"></p>
+          </div>
+
+          <div id="scamDisclaimer" class="ai-disclaimer">
+            AI explanations are guidance, not a legal or financial verdict.
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>UPI Shield</strong> · <span data-i18n="footer_proto">Educational prototype - no real money moves</span> ·
+        Helpline: <strong>1930</strong> ·
+        <a href="https://cybercrime.gov.in" target="_blank" rel="noopener">cybercrime.gov.in</a>
+      </div>
+      <div class="footer-actions">
+        <button type="button" class="btn btn-outline btn-sm" id="footerResetDemoBtn" data-i18n="reset_demo_btn">Reset demo data</button>
+        <button type="button" class="btn btn-outline btn-sm" id="openShortcutsBtn"><span class="kbd-hint">?</span> Shortcuts</button>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+# Exclude local caches, secrets, and local SQLite DB (Vercel uses hosted PostgreSQL via DATABASE_URL)
+# Keep read-only pre-trained ML artifacts (upi_shield_models.joblib & metrics.json) for fast inference.
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.env
+backend/artifacts/*.db
+backend/artifacts/*.db-wal
+backend/artifacts/*.db-shm
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+node_modules/

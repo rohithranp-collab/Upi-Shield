@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Environment secrets
+.env
+
+# Generated data & model artifacts (regenerated automatically on first run)
+backend/artifacts/*.db
+backend/artifacts/*.joblib
+backend/artifacts/*.json
+backend/artifacts/*.csv
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+.vercel

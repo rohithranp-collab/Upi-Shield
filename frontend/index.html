@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="UPI Shield — AI-Based Real-Time UPI Fraud Detection System. Educational prototype demonstrating pre-settlement ML risk scoring and explainable fraud defense." />
+  <title>UPI Shield – AI-Based Real-Time UPI Fraud Detection System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300E5C3' stroke-width='2'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z' fill='%23070B14'/%3E%3Cpath d='M9 12l2 2 4-4'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-page="landing">
+  <!-- Sticky Glass Navigation -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        </span>
+        <span>UPI Shield</span>
+      </a>
+      <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html" class="active" data-i18n="nav_home">Home</a></li>
+        <li><a href="pay.html" data-i18n="nav_pay">Pay</a></li>
+        <li><a href="checker.html" data-i18n="nav_checker">Live Checker</a></li>
+        <li><a href="dashboard.html" data-i18n="nav_dashboard">Dashboard</a></li>
+        <li><a href="analyst.html" data-i18n="nav_analyst">Analyst Panel</a></li>
+        <li><a href="performance.html" data-i18n="nav_metrics">Model Metrics</a></li>
+        <li><a href="scam-analyzer.html" data-i18n="nav_scam">Scam Analyzer</a></li>
+        <li><a href="about.html" data-i18n="nav_about">How It Works</a></li>
+      </ul>
+      <div class="nav-controls">
+        <button id="navStatusPill" class="status-pill" type="button" title="Backend connection status — click to retry">
+          <span class="status-pill-dot" aria-hidden="true"></span>
+          <span id="navStatusText" data-i18n="status_demo">Demo mode</span>
+        </button>
+        <select id="langSwitcher" class="lang-select" aria-label="Language">
+          <option value="en">EN · English</option>
+          <option value="hi">HI · हिन्दी</option>
+          <option value="kn">KN · ಕನ್ನಡ</option>
+        </select>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle dark or light theme">☀️</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Demo Mode Status Banner -->
+  <div id="offlineBanner" class="offline-banner" role="status" aria-live="polite">
+    <div class="demo-badge-pill">
+      <span data-i18n="demo_banner">Demo mode: showing sample results. Run the backend locally for live ML scoring.</span>
+      <button type="button" id="retryBackendBtn" data-i18n="retry_live">Retry Live</button>
+    </div>
+  </div>
+
+  <!-- Hero Section with Cycling Live Mini-Demo Card -->
+  <section class="hero page-enter">
+    <div class="hero-grid">
+      <div>
+        <div class="hero-badge" data-i18n="hero_badge">Pre-Settlement Hybrid ML · XGBoost + Isolation Forest + Explainable AI</div>
+        <h1>
+          <span class="gradient-text" data-i18n="hero_headline">Stop UPI fraud before the money moves</span>
+        </h1>
+        <p class="hero-desc" data-i18n="hero_desc">
+          UPI Shield scores every simulated payment in real time before funds leave the wallet — combining supervised XGBoost with Isolation Forest anomaly detection to catch fake collect requests, malicious QR codes, and account takeovers while keeping genuine payments fast.
+        </p>
+        <div class="hero-actions">
+          <a href="pay.html" class="btn btn-primary" data-i18n="cta_try_demo">Try Live Demo</a>
+          <a href="pay.html?guided=1" class="btn btn-secondary" data-i18n="cta_guided">Guided Demo (3 Steps)</a>
+          <a href="dashboard.html" class="btn btn-outline" data-i18n="cta_dashboard">View Dashboard</a>
+        </div>
+        <div class="hero-honest-note">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <span data-i18n="honest_prototype_note">Educational prototype using synthetic demo data — no real bank accounts or real money move.</span>
+        </div>
+      </div>
+
+      <!-- Cycling Approve / Verify / Block Live Mini-Demo Card -->
+      <aside class="mini-demo-card" aria-label="Live rotating risk decision preview">
+        <div class="mini-demo-top">
+          <span class="badge badge-neutral" id="miniDemoChannel">P2M_QR · Simulated</span>
+          <div class="mini-demo-dots" role="tablist" aria-label="Switch preview example">
+            <button type="button" class="mini-demo-dot active" data-mini-idx="0" aria-label="Approve example"></button>
+            <button type="button" class="mini-demo-dot" data-mini-idx="1" aria-label="Verify example"></button>
+            <button type="button" class="mini-demo-dot" data-mini-idx="2" aria-label="Block example"></button>
+          </div>
+        </div>
+
+        <div class="mini-demo-tx">
+          <div>
+            <div style="font-size:0.75rem; color:var(--text-muted);" id="miniDemoScenario">Normal Friend Payment</div>
+            <strong id="miniDemoReceiver" class="mono" style="font-size:0.92rem;">priya.nair@okhdfcbank</strong>
+          </div>
+          <div class="mono" style="font-size:1.35rem; font-weight:800;" id="miniDemoAmount">₹450</div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:0.8rem; color:var(--text-muted);">Hybrid ML Risk Score</span>
+          <span id="miniDemoBadge" class="badge badge-approve">APPROVE · 2/100</span>
+        </div>
+        <div class="mini-demo-meter" aria-hidden="true">
+          <div id="miniDemoMeterFill" class="mini-demo-meter-fill" style="width:4%; background:var(--safe);"></div>
+        </div>
+        <div id="miniDemoReasons" class="mini-demo-reasons">
+          <span class="reason-chip">Known contact</span>
+          <span class="reason-chip">0.3x avg spend</span>
+          <span class="reason-chip">Trusted device</span>
+        </div>
+        <p id="miniDemoExplain" style="font-size:0.81rem; color:var(--text-secondary); margin:12px 0 0;"></p>
+      </aside>
+    </div>
+  </section>
+
+  <main class="container">
+    <!-- Animated Counter Section (populated from real backend stats / demo store) -->
+    <section aria-label="Synthetic dataset counters" class="reveal">
+      <div class="grid-4">
+        <div class="kpi-card">
+          <div class="kpi-label" data-i18n="stat_total_tx">Synthetic Demo Transactions</div>
+          <div class="kpi-value" id="heroTotalTx" data-count-target="52011">52,011</div>
+          <div class="kpi-meta" data-i18n="stat_synthetic_note">Generated synthetic dataset</div>
+        </div>
+        <div class="kpi-card kpi-danger">
+          <div class="kpi-label" data-i18n="stat_blocked">Simulated Frauds Blocked</div>
+          <div class="kpi-value" id="heroFraudBlocked" data-count-target="970">970</div>
+          <div class="kpi-meta" data-i18n="stat_before_settle">Stopped before simulated debit</div>
+        </div>
+        <div class="kpi-card kpi-safe">
+          <div class="kpi-label" data-i18n="stat_funds">Simulated Funds Blocked (Demo)</div>
+          <div class="kpi-value" id="heroAmountSaved">₹1,34,50,495</div>
+          <div class="kpi-meta" data-i18n="no_real_money_short">Demo data — no real money</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" data-i18n="stat_auc">Synthetic Test ROC-AUC (Demo)</div>
+          <div class="kpi-value" id="heroRocAuc">99.9%</div>
+          <div class="kpi-meta" data-i18n="stat_holdout">Held-out 20% synthetic test split</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works in 3 Steps -->
+    <section class="mt-4 reveal">
+      <div class="page-header">
+        <div>
+          <h2 style="margin:0 0 4px;" data-i18n="how_3_steps">How UPI Shield Works in 3 Steps</h2>
+          <p data-i18n="how_3_sub">Every simulated payment is scored before funds move — with transparent reasons instead of black-box blocks.</p>
+        </div>
+      </div>
+      <div class="steps-strip">
+        <article class="card step-card">
+          <span class="step-num">01</span>
+          <div>
+            <h3 class="card-title" data-i18n="step1_title">Capture &amp; Extract Signals</h3>
+            <p class="card-subtitle" style="margin:0;" data-i18n="step1_desc">Parses receiver UPI ID, account age, spend ratio vs. user average, channel (QR/Collect/Link), device, city, and velocity.</p>
+          </div>
+        </article>
+        <article class="card step-card">
+          <span class="step-num">02</span>
+          <div>
+            <h3 class="card-title" data-i18n="step2_title">Hybrid ML Risk Scoring</h3>
+            <p class="card-subtitle" style="margin:0;" data-i18n="step2_desc">Combines 70% SMOTE-XGBoost probability with 30% Isolation Forest anomaly detection into a calibrated 0–100 score.</p>
+          </div>
+        </article>
+        <article class="card step-card">
+          <span class="step-num">03</span>
+          <div>
+            <h3 class="card-title" data-i18n="step3_title">Act &amp; Explain Clearly</h3>
+            <p class="card-subtitle" style="margin:0;" data-i18n="step3_desc">Approves low risk (&lt;30), requests mock OTP on medium risk (30–70), or blocks high risk (&gt;70) with plain-language reasons.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Module Feature Cards -->
+    <section class="mt-4 reveal">
+      <div class="page-header">
+        <div>
+          <h2 style="margin:0 0 4px;" data-i18n="explore_modules">Explore Every Security Module</h2>
+          <p data-i18n="explore_sub">Built with plain HTML5, CSS3, Vanilla JS, Chart.js, FastAPI, XGBoost, and Isolation Forest.</p>
+        </div>
+      </div>
+      <div class="grid-3">
+        <article class="card card-interactive">
+          <span class="badge badge-approve">Simulated Wallet</span>
+          <h3 class="card-title mt-1">Simulated UPI Pay App</h3>
+          <p class="card-subtitle">Scan or upload UPI QR codes, look up 30 mock users by phone or UPI ID, and watch pre-payment AI screening with a ₹50,000 demo wallet.</p>
+          <a href="pay.html" class="btn btn-outline btn-sm">Open Pay Sandbox →</a>
+        </article>
+        <article class="card card-interactive">
+          <span class="badge badge-verify">4 Presets + SHAP</span>
+          <h3 class="card-title mt-1">Live Transaction Checker</h3>
+          <p class="card-subtitle">Test normal payments, fake collect requests, suspicious QR scans, and 3 AM account takeovers with exact TreeSHAP explanations.</p>
+          <a href="checker.html" class="btn btn-outline btn-sm">Open Checker →</a>
+        </article>
+        <article class="card card-interactive">
+          <span class="badge badge-neutral">4s Live Feed</span>
+          <h3 class="card-title mt-1">Real-Time Analytics Dashboard</h3>
+          <p class="card-subtitle">Monitor sliding synthetic transactions, sparkline KPIs, and interactive charts by hour, channel, risk score, and daily trend.</p>
+          <a href="dashboard.html" class="btn btn-outline btn-sm">Open Dashboard →</a>
+        </article>
+        <article class="card card-interactive">
+          <span class="badge badge-block">Human-in-the-Loop</span>
+          <h3 class="card-title mt-1">Fraud Analyst Panel</h3>
+          <p class="card-subtitle">Sort and inspect flagged alerts in a slide-in case drawer, sign in as Analyst Admin to confirm labels, and run the retraining demo.</p>
+          <a href="analyst.html" class="btn btn-outline btn-sm">Open Analyst Panel →</a>
+        </article>
+        <article class="card card-interactive">
+          <span class="badge badge-neutral">Imbalanced ML</span>
+          <h3 class="card-title mt-1">Model Performance Metrics</h3>
+          <p class="card-subtitle">Inspect Precision, Recall, F1, ROC-AUC, Confusion Matrix heatmap, and why accuracy alone misleads on 2% fraud datasets.</p>
+          <a href="performance.html" class="btn btn-outline btn-sm">View Metrics →</a>
+        </article>
+        <article class="card card-interactive">
+          <span class="badge badge-verify">EN · HI · KN</span>
+          <h3 class="card-title mt-1">Scam Message Analyzer</h3>
+          <p class="card-subtitle">Paste suspicious SMS, WhatsApp messages, or collect notes to highlight red-flag phrases and get multilingual guidance with PII masking.</p>
+          <a href="scam-analyzer.html" class="btn btn-outline btn-sm">Analyze Message →</a>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>UPI Shield</strong> · <span data-i18n="footer_proto">Educational prototype - no real money moves</span> ·
+        <span data-i18n="footer_helpline">Report real UPI fraud:</span> <strong>1930</strong> ·
+        <a href="https://cybercrime.gov.in" target="_blank" rel="noopener">cybercrime.gov.in</a>
+      </div>
+      <div class="footer-actions">
+        <button type="button" class="btn btn-outline btn-sm" id="footerResetDemoBtn" data-i18n="reset_demo_btn">Reset demo data</button>
+        <button type="button" class="btn btn-outline btn-sm" id="openShortcutsBtn" title="Keyboard shortcuts">
+          <span class="kbd-hint">?</span> Shortcuts
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

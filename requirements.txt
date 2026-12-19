@@ -1,0 +1,13 @@
+fastapi>=0.111.0
+uvicorn>=0.30.0
+pydantic>=2.7.0
+psycopg[binary]>=3.2.0
+scikit-learn>=1.5.0
+xgboost-cpu>=2.1.0; sys_platform == "linux"
+xgboost>=2.1.0; sys_platform != "linux"
+imbalanced-learn>=0.12.0
+pandas>=2.2.0
+numpy>=1.26.0
+joblib>=1.4.0
+httpx>=0.27.0
+python-dotenv>=1.0.1

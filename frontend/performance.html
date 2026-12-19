@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Model Performance &amp; Metrics – UPI Shield</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300E5C3' stroke-width='2'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z' fill='%23070B14'/%3E%3Cpath d='M9 12l2 2 4-4'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+</head>
+<body data-page="performance">
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        </span>
+        <span>UPI Shield</span>
+      </a>
+      <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html" data-i18n="nav_home">Home</a></li>
+        <li><a href="pay.html" data-i18n="nav_pay">Pay</a></li>
+        <li><a href="checker.html" data-i18n="nav_checker">Live Checker</a></li>
+        <li><a href="dashboard.html" data-i18n="nav_dashboard">Dashboard</a></li>
+        <li><a href="analyst.html" data-i18n="nav_analyst">Analyst Panel</a></li>
+        <li><a href="performance.html" class="active" data-i18n="nav_metrics">Model Metrics</a></li>
+        <li><a href="scam-analyzer.html" data-i18n="nav_scam">Scam Analyzer</a></li>
+        <li><a href="about.html" data-i18n="nav_about">How It Works</a></li>
+      </ul>
+      <div class="nav-controls">
+        <button id="navStatusPill" class="status-pill" type="button" title="Backend connection status">
+          <span class="status-pill-dot" aria-hidden="true"></span>
+          <span id="navStatusText" data-i18n="status_demo">Demo mode</span>
+        </button>
+        <select id="langSwitcher" class="lang-select" aria-label="Language">
+          <option value="en">EN · English</option>
+          <option value="hi">HI · हिन्दी</option>
+          <option value="kn">KN · ಕನ್ನಡ</option>
+        </select>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle dark or light theme">☀️</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="sim-pay-banner" role="note">
+    <strong>Synthetic benchmark metrics:</strong> Evaluated on generated demo data, not real banking fraud traffic.
+  </div>
+
+  <div id="offlineBanner" class="offline-banner" role="status" aria-live="polite">
+    <div class="demo-badge-pill">
+      <span data-i18n="demo_banner">Demo mode: showing sample results. Run the backend locally for live ML scoring.</span>
+      <button type="button" id="retryBackendBtn" data-i18n="retry_live">Retry Live</button>
+    </div>
+  </div>
+
+  <main class="container page-enter">
+    <div class="page-header">
+      <div>
+        <h1 data-i18n="perf_title">ML Model Performance (Synthetic Demo Data)</h1>
+        <p id="metricsSummaryLine">Held-out 20% evaluation of the Hybrid Ensemble (70% SMOTE-XGBoost + 30% Isolation Forest) on the synthetic UPI dataset.</p>
+      </div>
+      <span class="badge badge-neutral mono" id="metricsTrainedBadge">52,004 synthetic rows · 2.0% fraud</span>
+    </div>
+
+    <!-- Animated Count-Up Metric Cards -->
+    <section class="grid-4">
+      <article class="kpi-card">
+        <div class="kpi-label">Precision</div>
+        <div class="kpi-value" id="metricPrecision">93.3%</div>
+        <div class="kpi-meta">Share of flagged alerts that are fraud</div>
+      </article>
+      <article class="kpi-card kpi-safe">
+        <div class="kpi-label">Recall (Sensitivity)</div>
+        <div class="kpi-value" id="metricRecall">93.8%</div>
+        <div class="kpi-meta">Share of actual synthetic frauds caught</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">F1-Score</div>
+        <div class="kpi-value" id="metricF1">93.5%</div>
+        <div class="kpi-meta">Harmonic mean of Precision &amp; Recall</div>
+      </article>
+      <article class="kpi-card kpi-safe">
+        <div class="kpi-label">ROC-AUC</div>
+        <div class="kpi-value" id="metricRocAuc">99.9%</div>
+        <div class="kpi-meta mono" id="metricPrAucMeta">PR-AUC: 98.0%</div>
+      </article>
+    </section>
+
+    <!-- Accuracy Paradox Note -->
+    <section class="callout callout-warn mt-3">
+      <h2 class="card-title" style="margin-bottom:4px;">Why Accuracy Alone Is Misleading for Fraud Detection</h2>
+      <p id="accuracyParadoxText" style="margin:0; font-size:0.91rem;">
+        Because only ~2% of UPI transactions are fraudulent, a useless model that approves EVERYTHING achieves 98% accuracy while catching 0% of fraud! Therefore, UPI Shield prioritizes Precision, Recall, F1-Score, PR-AUC, and ROC-AUC.
+      </p>
+    </section>
+
+    <!-- Confusion Matrix Heatmap + ROC Curve -->
+    <section class="grid-2 mt-3">
+      <div class="card">
+        <h2 class="card-title">Confusion Matrix Heatmap (Held-Out Synthetic Split)</h2>
+        <p class="card-subtitle">Actual vs. Predicted outcomes at the 0.50 binary evaluation cutoff.</p>
+        <div class="cm-grid">
+          <div></div>
+          <div class="cm-axis-label">Predicted Genuine</div>
+          <div class="cm-axis-label">Predicted Fraud</div>
+
+          <div class="cm-axis-label">Actual Genuine</div>
+          <div class="cm-cell cm-tn">
+            <span class="cm-num" id="cmTN">10,179</span>
+            <span class="cm-tag">True Negatives (TN)</span>
+          </div>
+          <div class="cm-cell cm-fp">
+            <span class="cm-num" id="cmFP">14</span>
+            <span class="cm-tag">False Positives (FP)</span>
+          </div>
+
+          <div class="cm-axis-label">Actual Fraud</div>
+          <div class="cm-cell cm-fn">
+            <span class="cm-num" id="cmFN">13</span>
+            <span class="cm-tag">False Negatives (FN)</span>
+          </div>
+          <div class="cm-cell cm-tp">
+            <span class="cm-num" id="cmTP">195</span>
+            <span class="cm-tag">True Positives (TP)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">ROC Curve (TPR vs. FPR)</h2>
+        <p class="card-subtitle">Hybrid ensemble vs. SMOTE-XGBoost vs. random baseline.</p>
+        <div class="chart-container"><canvas id="chartRocCurve"></canvas></div>
+      </div>
+    </section>
+
+    <!-- Feature Importance + SMOTE vs Class Weighting -->
+    <section class="grid-2 mt-3">
+      <div class="card">
+        <h2 class="card-title">Global Feature Importance (XGBoost)</h2>
+        <p class="card-subtitle">Top signals driving synthetic fraud classification.</p>
+        <div class="chart-container"><canvas id="chartFeatureImportance"></canvas></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Imbalance Strategy: SMOTE vs. Class Weighting</h2>
+        <p class="card-subtitle">Evaluated side by side on the exact same held-out synthetic split.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Model Strategy</th>
+                <th>Precision</th>
+                <th>Recall</th>
+                <th>F1</th>
+                <th>ROC-AUC</th>
+                <th>PR-AUC</th>
+              </tr>
+            </thead>
+            <tbody id="strategyCompareBody">
+              <tr><td colspan="6"><span class="skeleton" style="width:100%; height:28px;"></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>UPI Shield</strong> · <span data-i18n="footer_proto">Educational prototype - no real money moves</span> ·
+        Helpline: <strong>1930</strong> ·
+        <a href="https://cybercrime.gov.in" target="_blank" rel="noopener">cybercrime.gov.in</a>
+      </div>
+      <div class="footer-actions">
+        <button type="button" class="btn btn-outline btn-sm" id="footerResetDemoBtn" data-i18n="reset_demo_btn">Reset demo data</button>
+        <button type="button" class="btn btn-outline btn-sm" id="openShortcutsBtn"><span class="kbd-hint">?</span> Shortcuts</button>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

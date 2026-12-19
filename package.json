@@ -1,0 +1,21 @@
+{
+  "name": "upi-shield",
+  "version": "1.0.0",
+  "description": "UPI Shield - AI-Based Real-Time UPI Fraud Detection System (Plain HTML/CSS/JS Frontend + Python FastAPI ML Backend)",
+  "private": true,
+  "scripts": {
+    "start": "python -m http.server 5500 --directory frontend",
+    "frontend": "python -m http.server 5500 --directory frontend",
+    "backend": "python -m uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000",
+    "train": "python -m backend.bootstrap --force"
+  },
+  "keywords": [
+    "upi",
+    "fraud-detection",
+    "machine-learning",
+    "xgboost",
+    "fastapi",
+    "fintech"
+  ],
+  "license": "MIT"
+}

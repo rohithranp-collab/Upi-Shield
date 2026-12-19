@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Real-Time Monitoring Dashboard – UPI Shield</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300E5C3' stroke-width='2'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z' fill='%23070B14'/%3E%3Cpath d='M9 12l2 2 4-4'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- Chart.js loaded ONLY on chart pages, with defer -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+</head>
+<body data-page="dashboard">
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        </span>
+        <span>UPI Shield</span>
+      </a>
+      <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html" data-i18n="nav_home">Home</a></li>
+        <li><a href="pay.html" data-i18n="nav_pay">Pay</a></li>
+        <li><a href="checker.html" data-i18n="nav_checker">Live Checker</a></li>
+        <li><a href="dashboard.html" class="active" data-i18n="nav_dashboard">Dashboard</a></li>
+        <li><a href="analyst.html" data-i18n="nav_analyst">Analyst Panel</a></li>
+        <li><a href="performance.html" data-i18n="nav_metrics">Model Metrics</a></li>
+        <li><a href="scam-analyzer.html" data-i18n="nav_scam">Scam Analyzer</a></li>
+        <li><a href="about.html" data-i18n="nav_about">How It Works</a></li>
+      </ul>
+      <div class="nav-controls">
+        <button id="navStatusPill" class="status-pill" type="button" title="Backend connection status">
+          <span class="status-pill-dot" aria-hidden="true"></span>
+          <span id="navStatusText" data-i18n="status_demo">Demo mode</span>
+        </button>
+        <select id="langSwitcher" class="lang-select" aria-label="Language">
+          <option value="en">EN · English</option>
+          <option value="hi">HI · हिन्दी</option>
+          <option value="kn">KN · ಕನ್ನಡ</option>
+        </select>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle dark or light theme">☀️</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="sim-pay-banner" role="note">
+    <strong data-i18n="sim_pay_notice">Demo mode: simulated payments, no real money is moved.</strong>
+    <span>Synthetic transactions and demo figures only.</span>
+  </div>
+
+  <div id="offlineBanner" class="offline-banner" role="status" aria-live="polite">
+    <div class="demo-badge-pill">
+      <span data-i18n="demo_banner">Demo mode: showing sample results. Run the backend locally for live ML scoring.</span>
+      <button type="button" id="retryBackendBtn" data-i18n="retry_live">Retry Live</button>
+    </div>
+  </div>
+
+  <main class="container page-enter">
+    <div class="page-header">
+      <div>
+        <h1 data-i18n="dash_title">Real-Time Monitoring Dashboard</h1>
+        <p data-i18n="dash_sub">Live synthetic transaction stream (every 4s), Pay &amp; Checker events, sparkline KPIs, and interactive fraud analytics.</p>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div class="filter-chips" role="group" aria-label="Time range filter">
+          <button type="button" class="filter-chip" data-range="3">3D</button>
+          <button type="button" class="filter-chip" data-range="7">7D</button>
+          <button type="button" class="filter-chip active" data-range="14">14D</button>
+        </div>
+        <span style="display:inline-flex; align-items:center; gap:7px; font-size:0.83rem; font-weight:600;" aria-live="polite">
+          <span id="liveDot" class="live-dot loading"></span>
+          <span id="liveStatusLabel">Connecting to stream...</span>
+        </span>
+        <button type="button" id="toggleStreamBtn" class="btn btn-outline btn-sm">Pause</button>
+        <button type="button" id="simulateNowBtn" class="btn btn-primary btn-sm">Simulate Txn</button>
+      </div>
+    </div>
+
+    <!-- Sparkline KPI Cards -->
+    <section class="grid-4">
+      <article class="kpi-card">
+        <div class="kpi-top-row">
+          <span class="kpi-label" data-i18n="stat_total_tx">Synthetic Transactions</span>
+          <span class="kpi-trend">▲ Live</span>
+        </div>
+        <div class="kpi-value" id="kpiTotalTx">52,011</div>
+        <div class="kpi-footer-row">
+          <span class="kpi-meta" id="kpiApprovedMeta">Approved: 50,792</span>
+          <svg class="sparkline" viewBox="0 0 80 24" aria-hidden="true"><polyline fill="none" stroke="var(--accent)" stroke-width="2" points="2,18 14,15 26,16 38,11 50,12 62,7 78,4"/></svg>
+        </div>
+      </article>
+
+      <article class="kpi-card kpi-danger">
+        <div class="kpi-top-row">
+          <span class="kpi-label" data-i18n="stat_blocked">Simulated Frauds Blocked</span>
+          <span class="kpi-trend down" id="kpiFraudRatePill">1.86%</span>
+        </div>
+        <div class="kpi-value" id="kpiFraudDetected">970</div>
+        <div class="kpi-footer-row">
+          <span class="kpi-meta" id="kpiFraudRateMeta">Block rate: 1.86%</span>
+          <svg class="sparkline" viewBox="0 0 80 24" aria-hidden="true"><polyline fill="none" stroke="var(--danger)" stroke-width="2" points="2,16 14,12 26,19 38,8 50,13 62,6 78,9"/></svg>
+        </div>
+      </article>
+
+      <article class="kpi-card kpi-warn">
+        <div class="kpi-top-row">
+          <span class="kpi-label">Synthetic False Alarm Rate</span>
+          <span class="kpi-trend">▼ Low</span>
+        </div>
+        <div class="kpi-value" id="kpiFalseAlarm">0.02%</div>
+        <div class="kpi-footer-row">
+          <span class="kpi-meta" id="kpiVerifyMeta">Step-up Verify: 249</span>
+          <svg class="sparkline" viewBox="0 0 80 24" aria-hidden="true"><polyline fill="none" stroke="var(--warn)" stroke-width="2" points="2,6 14,9 26,11 38,14 50,13 62,17 78,19"/></svg>
+        </div>
+      </article>
+
+      <article class="kpi-card kpi-safe">
+        <div class="kpi-top-row">
+          <span class="kpi-label" data-i18n="stat_funds">Simulated Amount Blocked</span>
+          <span class="kpi-trend">Demo</span>
+        </div>
+        <div class="kpi-value" id="kpiAmountSaved">₹1,34,50,495</div>
+        <div class="kpi-footer-row">
+          <span class="kpi-meta" data-i18n="no_real_money_short">Demo data — no real money</span>
+          <svg class="sparkline" viewBox="0 0 80 24" aria-hidden="true"><polyline fill="none" stroke="var(--safe)" stroke-width="2" points="2,20 14,16 26,14 38,12 50,8 62,7 78,3"/></svg>
+        </div>
+      </article>
+    </section>
+
+    <!-- 4 Theme-Styled Chart.js Visualizations -->
+    <section class="grid-2 mt-3">
+      <div class="card">
+        <h2 class="card-title">Fraud &amp; Blocked by Transaction Type</h2>
+        <p class="card-subtitle">Blocked high-risk vs. step-up Verify alerts across UPI channels.</p>
+        <div class="chart-container"><canvas id="chartByType"></canvas></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Fraud Activity by Hour of Day</h2>
+        <p class="card-subtitle">Highlights late-night account takeover spikes (11 PM – 4 AM).</p>
+        <div class="chart-container"><canvas id="chartByHour"></canvas></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Risk Score Distribution (0–100)</h2>
+        <p class="card-subtitle">Green (&lt;30 Approve), Amber (30–70 Verify), Red (&gt;70 Block).</p>
+        <div class="chart-container"><canvas id="chartRiskDist"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+          <div>
+            <h2 class="card-title">Daily Synthetic Volume &amp; Blocked Trend</h2>
+            <p class="card-subtitle" id="dailyTrendRangeSub">14-day synthetic rolling trend.</p>
+          </div>
+        </div>
+        <div class="chart-container"><canvas id="chartDailyTrend"></canvas></div>
+      </div>
+    </section>
+
+    <!-- Live Transaction Feed -->
+    <section class="card mt-3">
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <div>
+          <h2 class="card-title" style="margin-bottom:2px;">Live Synthetic Transaction Feed</h2>
+          <p class="card-subtitle" style="margin:0;">Slides in new synthetic rows every 4 seconds via <code>GET /api/simulate</code>.</p>
+        </div>
+        <span class="badge badge-neutral mono" id="feedCountBadge">0 live events</span>
+      </div>
+
+      <div id="streamErrorBanner" class="stream-error-bar" role="alert">
+        <span id="streamErrorText">Unable to fetch live simulated transaction.</span>
+        <button type="button" id="retryStreamBtn" class="btn btn-danger btn-sm">Retry Stream</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Txn ID</th>
+              <th>Receiver UPI</th>
+              <th>Type</th>
+              <th>City</th>
+              <th>Amount</th>
+              <th>Risk</th>
+              <th>Decision</th>
+              <th>Primary Reason</th>
+            </tr>
+          </thead>
+          <tbody id="liveFeedBody">
+            <tr><td colspan="9"><span class="skeleton" style="width:100%; height:26px;"></span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>UPI Shield</strong> · <span data-i18n="footer_proto">Educational prototype - no real money moves</span> ·
+        Helpline: <strong>1930</strong> ·
+        <a href="https://cybercrime.gov.in" target="_blank" rel="noopener">cybercrime.gov.in</a>
+      </div>
+      <div class="footer-actions">
+        <button type="button" class="btn btn-outline btn-sm" id="footerResetDemoBtn" data-i18n="reset_demo_btn">Reset demo data</button>
+        <button type="button" class="btn btn-outline btn-sm" id="openShortcutsBtn"><span class="kbd-hint">?</span> Shortcuts</button>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

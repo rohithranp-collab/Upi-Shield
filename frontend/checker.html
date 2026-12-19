@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Transaction Checker – UPI Shield</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300E5C3' stroke-width='2'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z' fill='%23070B14'/%3E%3Cpath d='M9 12l2 2 4-4'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-page="checker">
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        </span>
+        <span>UPI Shield</span>
+      </a>
+      <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html" data-i18n="nav_home">Home</a></li>
+        <li><a href="pay.html" data-i18n="nav_pay">Pay</a></li>
+        <li><a href="checker.html" class="active" data-i18n="nav_checker">Live Checker</a></li>
+        <li><a href="dashboard.html" data-i18n="nav_dashboard">Dashboard</a></li>
+        <li><a href="analyst.html" data-i18n="nav_analyst">Analyst Panel</a></li>
+        <li><a href="performance.html" data-i18n="nav_metrics">Model Metrics</a></li>
+        <li><a href="scam-analyzer.html" data-i18n="nav_scam">Scam Analyzer</a></li>
+        <li><a href="about.html" data-i18n="nav_about">How It Works</a></li>
+      </ul>
+      <div class="nav-controls">
+        <button id="navStatusPill" class="status-pill" type="button" title="Backend connection status">
+          <span class="status-pill-dot" aria-hidden="true"></span>
+          <span id="navStatusText" data-i18n="status_demo">Demo mode</span>
+        </button>
+        <select id="langSwitcher" class="lang-select" aria-label="Language">
+          <option value="en">EN · English</option>
+          <option value="hi">HI · हिन्दी</option>
+          <option value="kn">KN · ಕನ್ನಡ</option>
+        </select>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle dark or light theme">☀️</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="sim-pay-banner" role="note">
+    <strong data-i18n="sim_pay_notice">Demo mode: simulated payments, no real money is moved.</strong>
+    <span>Score custom synthetic transactions with the hybrid ML model.</span>
+  </div>
+
+  <div id="offlineBanner" class="offline-banner" role="status" aria-live="polite">
+    <div class="demo-badge-pill">
+      <span data-i18n="demo_banner">Demo mode: showing sample results. Run the backend locally for live ML scoring.</span>
+      <button type="button" id="retryBackendBtn" data-i18n="retry_live">Retry Live</button>
+    </div>
+  </div>
+
+  <main class="container page-enter">
+    <div class="page-header">
+      <div>
+        <h1 data-i18n="checker_title">Live UPI Transaction Checker</h1>
+        <p data-i18n="checker_sub">Pick one of the 4 glowing preset scenarios or tweak any transaction parameter to inspect the hybrid ML risk score and TreeSHAP reasons.</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Left: Presets & Transaction Simulator Form -->
+      <section class="card">
+        <div style="font-size:0.75rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:10px;">
+          4 Preset Attack &amp; Normal Scenarios
+        </div>
+        <div class="preset-grid">
+          <button type="button" class="preset-btn" data-preset="normal" data-risk="approve">
+            <strong>Normal payment</strong>
+            <span class="mono">₹450 · Grocery QR · Known</span>
+          </button>
+          <button type="button" class="preset-btn" data-preset="fake_collect" data-risk="block">
+            <strong>Fake collect request</strong>
+            <span class="mono">₹18,500 · New KYC handle</span>
+          </button>
+          <button type="button" class="preset-btn" data-preset="suspicious_qr" data-risk="verify">
+            <strong>Suspicious QR payment</strong>
+            <span class="mono">₹6,200 · New store · 9 PM</span>
+          </button>
+          <button type="button" class="preset-btn" data-preset="account_takeover" data-risk="block">
+            <strong>Account takeover</strong>
+            <span class="mono">₹48,000 · 3 AM · Emulator</span>
+          </button>
+        </div>
+
+        <form id="checkerForm" novalidate>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="amount">Amount (₹ INR) *</label>
+              <input type="number" id="amount" class="form-control mono" min="1" max="500000" step="1" value="450" required />
+            </div>
+            <div class="form-group">
+              <label for="userAvgAmount">User Avg Spend (₹ INR)</label>
+              <input type="number" id="userAvgAmount" class="form-control mono" min="50" max="200000" step="10" value="1200" required />
+            </div>
+
+            <div class="form-group full">
+              <label for="receiverUpi">Receiver UPI ID *</label>
+              <input type="text" id="receiverUpi" class="form-control mono" placeholder="e.g., freshmart@okaxis" value="freshmart@okaxis" required />
+            </div>
+
+            <div class="form-group">
+              <label for="txType">Transaction Type</label>
+              <select id="txType" class="form-control">
+                <option value="P2P">P2P (Person to Person)</option>
+                <option value="P2M_QR" selected>P2M_QR (Merchant QR Scan)</option>
+                <option value="COLLECT_REQUEST">COLLECT_REQUEST (Incoming Request)</option>
+                <option value="BILL_PAY">BILL_PAY (Utility / Bill)</option>
+                <option value="INTENT_LINK">INTENT_LINK (Deep Link / URL)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="deviceType">Device</label>
+              <select id="deviceType" class="form-control">
+                <option value="Android" selected>Android Phone</option>
+                <option value="iOS">iOS iPhone</option>
+                <option value="Web_Emulator">Web Emulator / Suspicious</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="city">City / Location</label>
+              <select id="city" class="form-control">
+                <option value="Bengaluru" selected>Bengaluru</option>
+                <option value="Mumbai">Mumbai</option>
+                <option value="Delhi">Delhi</option>
+                <option value="Hyderabad">Hyderabad</option>
+                <option value="Chennai">Chennai</option>
+                <option value="Pune">Pune</option>
+                <option value="Kolkata">Kolkata</option>
+                <option value="Jaipur">Jaipur</option>
+                <option value="Ahmedabad">Ahmedabad</option>
+                <option value="Lucknow">Lucknow</option>
+                <option value="Unknown/VPN">Unknown / VPN Masked</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="hour">Transaction Hour (0–23)</label>
+              <input type="number" id="hour" class="form-control mono" min="0" max="23" value="14" required />
+            </div>
+
+            <div class="form-group">
+              <label for="txCount1h">Txns in Past 1 Hour</label>
+              <input type="number" id="txCount1h" class="form-control mono" min="0" max="30" value="1" />
+            </div>
+
+            <div class="form-group">
+              <label for="receiverAgeDays">Receiver Account Age (Days)</label>
+              <input type="number" id="receiverAgeDays" class="form-control mono" min="1" max="2000" value="420" />
+            </div>
+
+            <div class="form-group full">
+              <label for="failedPinAttempts">Recent Failed PIN Attempts (0–5)</label>
+              <input type="number" id="failedPinAttempts" class="form-control mono" min="0" max="5" value="0" />
+            </div>
+
+            <div class="form-group full">
+              <label>Behavioral Risk Flags</label>
+              <div class="checkbox-row">
+                <label class="checkbox-label"><input type="checkbox" id="isNewReceiver" /> New Receiver</label>
+                <label class="checkbox-label"><input type="checkbox" id="isNewDevice" /> New Device</label>
+                <label class="checkbox-label"><input type="checkbox" id="isLocationMismatch" /> Location Mismatch</label>
+              </div>
+            </div>
+          </div>
+
+          <div id="checkerFormError" class="form-error" role="alert"></div>
+
+          <div class="mt-2" style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="submit" id="checkRiskBtn" class="btn btn-primary" style="flex:1;" data-i18n="score_tx_btn">
+              Score Transaction Risk
+            </button>
+            <button type="button" id="resetCheckerBtn" class="btn btn-outline">Reset</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Right: Animated Risk Meter, Decision Badge, Reasons & LLM Explanation -->
+      <section class="card" id="resultPanel" aria-live="polite">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+          <div>
+            <h2 class="card-title">AI Risk Assessment</h2>
+            <p class="card-subtitle" style="margin:0;">Hybrid Score = 70% XGBoost + 30% Isolation Forest</p>
+          </div>
+          <span id="decisionBadge" class="badge badge-approve badge-lg">APPROVE</span>
+        </div>
+
+        <div class="gauge-wrap">
+          <svg class="gauge-svg" viewBox="0 0 220 125" aria-label="Fraud risk score meter">
+            <path class="gauge-bg" d="M 20 110 A 90 90 0 0 1 200 110" />
+            <path id="gaugeFill" class="gauge-fill" d="M 20 110 A 90 90 0 0 1 200 110" />
+            <text id="gaugeScoreText" x="110" y="92" text-anchor="middle" class="gauge-score-text">4</text>
+            <text x="110" y="114" text-anchor="middle" class="gauge-sub-text">RISK SCORE (0–100)</text>
+          </svg>
+
+          <div class="score-breakdown">
+            <div class="mini-metric">
+              <span class="lbl">XGBoost Classifier (70%)</span>
+              <span class="val" id="xgbScoreVal">1.8%</span>
+            </div>
+            <div class="mini-metric">
+              <span class="lbl">Isolation Forest Anomaly (30%)</span>
+              <span class="val" id="isoScoreVal">9.2%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-2">
+          <h3 class="card-title" style="font-size:0.95rem;">Top Risk Factors (TreeSHAP Explainability)</h3>
+          <ul id="reasonsList" class="reasons-list risk-approve">
+            <li>Loading initial normal payment benchmark...</li>
+          </ul>
+        </div>
+
+        <!-- Simulated OTP Step for VERIFY -->
+        <div id="otpSection" class="otp-box" style="display:none;">
+          <h4>Step-Up Verification Required (Simulated OTP)</h4>
+          <p style="margin:0; font-size:0.85rem;">
+            Medium risk detected. Enter the simulated demo 6-digit OTP: <strong class="mono" id="demoOtpCode" style="letter-spacing:0.12em;">123456</strong>. <em>Never enter a real bank OTP.</em>
+          </p>
+          <div class="otp-input-row">
+            <input type="text" id="otpInput" class="form-control mono" maxlength="6" placeholder="123456" style="max-width:155px;" />
+            <button type="button" id="verifyOtpBtn" class="btn btn-safe btn-sm">Confirm Payment</button>
+            <button type="button" id="cancelOtpBtn" class="btn btn-danger btn-sm">Cancel &amp; Block</button>
+          </div>
+          <div id="otpFeedback" style="margin-top:6px; font-size:0.83rem; font-weight:600;"></div>
+        </div>
+
+        <!-- Expandable LLM Plain-Language Explanation -->
+        <details id="llmExplainDetails" class="llm-details" open style="display:none;">
+          <summary>
+            <span>Why was this flagged? (Plain-Language AI Explanation)</span>
+            <span id="llmProviderTag" class="badge badge-neutral" style="font-size:0.7rem;">Loading...</span>
+          </summary>
+          <div class="llm-details-body">
+            <p id="llmExplanationText" style="margin:10px 0 6px;">Generating plain-language explanation...</p>
+            <div id="llmExplainDisclaimer" class="ai-disclaimer">AI explanations are guidance, not a legal or financial verdict.</div>
+          </div>
+        </details>
+
+        <div id="txReceiptMeta" class="mono mt-2" style="font-size:0.76rem; color:var(--text-muted); display:none;"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>UPI Shield</strong> · <span data-i18n="footer_proto">Educational prototype - no real money moves</span> ·
+        Helpline: <strong>1930</strong> ·
+        <a href="https://cybercrime.gov.in" target="_blank" rel="noopener">cybercrime.gov.in</a>
+      </div>
+      <div class="footer-actions">
+        <button type="button" class="btn btn-outline btn-sm" id="footerResetDemoBtn" data-i18n="reset_demo_btn">Reset demo data</button>
+        <button type="button" class="btn btn-outline btn-sm" id="openShortcutsBtn"><span class="kbd-hint">?</span> Shortcuts</button>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

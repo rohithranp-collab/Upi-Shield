@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fraud Analyst Panel – UPI Shield</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300E5C3' stroke-width='2'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z' fill='%23070B14'/%3E%3Cpath d='M9 12l2 2 4-4'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-page="analyst">
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        </span>
+        <span>UPI Shield</span>
+      </a>
+      <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html" data-i18n="nav_home">Home</a></li>
+        <li><a href="pay.html" data-i18n="nav_pay">Pay</a></li>
+        <li><a href="checker.html" data-i18n="nav_checker">Live Checker</a></li>
+        <li><a href="dashboard.html" data-i18n="nav_dashboard">Dashboard</a></li>
+        <li><a href="analyst.html" class="active" data-i18n="nav_analyst">Analyst Panel</a></li>
+        <li><a href="performance.html" data-i18n="nav_metrics">Model Metrics</a></li>
+        <li><a href="scam-analyzer.html" data-i18n="nav_scam">Scam Analyzer</a></li>
+        <li><a href="about.html" data-i18n="nav_about">How It Works</a></li>
+      </ul>
+      <div class="nav-controls">
+        <button id="navStatusPill" class="status-pill" type="button" title="Backend connection status">
+          <span class="status-pill-dot" aria-hidden="true"></span>
+          <span id="navStatusText" data-i18n="status_demo">Demo mode</span>
+        </button>
+        <select id="langSwitcher" class="lang-select" aria-label="Language">
+          <option value="en">EN · English</option>
+          <option value="hi">HI · हिन्दी</option>
+          <option value="kn">KN · ಕನ್ನಡ</option>
+        </select>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle dark or light theme">☀️</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="sim-pay-banner" role="note">
+    <strong data-i18n="sim_pay_notice">Demo mode: simulated payments, no real money is moved.</strong>
+    <span>Synthetic alerts &amp; retraining-demo workflow.</span>
+  </div>
+
+  <div id="offlineBanner" class="offline-banner" role="status" aria-live="polite">
+    <div class="demo-badge-pill">
+      <span data-i18n="demo_banner">Demo mode: showing sample results. Run the backend locally for live ML scoring.</span>
+      <button type="button" id="retryBackendBtn" data-i18n="retry_live">Retry Live</button>
+    </div>
+  </div>
+
+  <main class="container page-enter">
+    <div class="page-header">
+      <div>
+        <h1 data-i18n="analyst_title">Fraud Analyst Review &amp; Retraining Demo</h1>
+        <p data-i18n="analyst_sub">Click any row to open the Case Details side drawer, confirm Fraud or Genuine labels, generate copyable AI case summaries, and run retraining-demo metrics.</p>
+      </div>
+      <button type="button" id="retrainModelBtn" class="btn btn-primary" disabled title="Sign in as Analyst Admin to run retraining demo">
+        Run Retraining Demo
+      </button>
+    </div>
+
+    <!-- Analyst Admin Sign-In Bar (Server-Enforced Auth) -->
+    <section class="admin-auth-bar" aria-label="Analyst Admin Authentication">
+      <div>
+        <span id="adminAuthStatusBadge" class="badge badge-warn">Analyst Sign-In Required for Write Actions</span>
+        <div id="adminAuthHelpText" style="font-size:0.8rem; color:var(--text-secondary); margin-top:4px;">
+          Flagged synthetic transactions are viewable below. Sign in with server-configured Analyst Admin credentials to mark Fraud/Genuine or trigger the retraining demo.
+        </div>
+      </div>
+      <form id="adminLoginForm" class="admin-login-form" autocomplete="off">
+        <label for="adminUsernameInput" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;">Username</label>
+        <input type="text" id="adminUsernameInput" class="form-control" placeholder="Username" required />
+        <label for="adminPasswordInput" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;">Password</label>
+        <input type="password" id="adminPasswordInput" class="form-control" placeholder="Password" required />
+        <button type="submit" id="adminLoginBtn" class="btn btn-primary btn-sm">Sign In</button>
+      </form>
+      <div id="adminSignedInControls" style="display:none; align-items:center; gap:10px;">
+        <span id="adminSignedInUser" class="mono" style="font-size:0.84rem; font-weight:700;"></span>
+        <button type="button" id="adminLogoutBtn" class="btn btn-outline btn-sm">Sign Out</button>
+      </div>
+    </section>
+
+    <!-- Feedback KPI Row -->
+    <section class="grid-3">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Analyst Reviews</div>
+        <div class="kpi-value" id="fbTotalReviewed">4</div>
+        <div class="kpi-meta">Stored in persistent feedback loop</div>
+      </div>
+      <div class="kpi-card kpi-danger">
+        <div class="kpi-label">Confirmed Fraud</div>
+        <div class="kpi-value" id="fbConfirmedFraud">2</div>
+        <div class="kpi-meta">Upweighted during retraining demo</div>
+      </div>
+      <div class="kpi-card kpi-safe">
+        <div class="kpi-label">Marked Genuine</div>
+        <div class="kpi-value" id="fbConfirmedGenuine">2</div>
+        <div class="kpi-meta">Helps reduce false positives</div>
+      </div>
+    </section>
+
+    <!-- Before vs After Retraining-Demo Metrics Comparison -->
+    <section id="retrainComparisonCard" class="card mt-3" style="display:none;" aria-live="polite">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div>
+          <h2 class="card-title">Retraining Demo Comparison (Before vs. After · Synthetic Data)</h2>
+          <p class="card-subtitle" id="retrainTimestampNote" style="margin:0;"></p>
+        </div>
+        <span class="badge badge-approve">Demo Retrain Logged</span>
+      </div>
+      <div class="table-wrap mt-2">
+        <table>
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>Before Retrain</th>
+              <th>After Retrain</th>
+              <th>Change</th>
+            </tr>
+          </thead>
+          <tbody id="retrainCompareBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Sortable & Filterable Flagged Transactions Queue -->
+    <section class="card mt-3">
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom:14px;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <select id="filterDecision" class="form-control" style="width:auto;" aria-label="Filter by decision">
+            <option value="ALL">All Flagged (BLOCK + VERIFY)</option>
+            <option value="BLOCK">BLOCK Only</option>
+            <option value="VERIFY">VERIFY Only</option>
+          </select>
+          <select id="filterTxType" class="form-control" style="width:auto;" aria-label="Filter by transaction type">
+            <option value="ALL">All Channels</option>
+            <option value="COLLECT_REQUEST">COLLECT_REQUEST</option>
+            <option value="P2M_QR">P2M_QR</option>
+            <option value="INTENT_LINK">INTENT_LINK</option>
+            <option value="P2P">P2P</option>
+          </select>
+          <select id="filterReviewStatus" class="form-control" style="width:auto;" aria-label="Filter by review status">
+            <option value="all">All Statuses</option>
+            <option value="pending">Pending Review</option>
+            <option value="reviewed">Reviewed</option>
+          </select>
+          <input type="text" id="filterSearch" class="form-control" placeholder="Search ID, UPI, city..." style="width:200px;" aria-label="Search transactions" />
+        </div>
+        <button type="button" id="refreshQueueBtn" class="btn btn-outline btn-sm">Refresh Queue</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="sortable" data-sort="time">Transaction ↕</th>
+              <th class="sortable" data-sort="amount">Amount &amp; Type ↕</th>
+              <th class="sortable" data-sort="risk">Risk ↕</th>
+              <th>Top Risk Reasons</th>
+              <th>Status</th>
+              <th>Analyst Actions</th>
+            </tr>
+          </thead>
+          <tbody id="analystTableBody">
+            <tr><td colspan="6"><span class="skeleton" style="width:100%; height:32px;"></span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Slide-In Case Detail Side Drawer -->
+  <div id="caseDrawerBackdrop" class="drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <aside class="case-drawer">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:14px;">
+        <div>
+          <span class="badge badge-neutral" id="drawerSourceBadge">Flagged Case</span>
+          <h2 id="drawerTitle" class="card-title mono" style="margin:6px 0 0;">TXN-000000</h2>
+        </div>
+        <button type="button" id="closeDrawerBtn" class="btn btn-outline btn-sm" aria-label="Close drawer">✕</button>
+      </div>
+
+      <div class="grid-2" style="gap:10px;">
+        <div class="mini-metric">
+          <span class="lbl">Risk Score</span>
+          <span class="val" id="drawerRiskVal">0/100</span>
+        </div>
+        <div class="mini-metric">
+          <span class="lbl">Amount</span>
+          <span class="val" id="drawerAmountVal">₹0</span>
+        </div>
+      </div>
+
+      <div id="drawerMetaBox" class="mt-2" style="font-size:0.84rem; color:var(--text-secondary); background:var(--bg-subtle); padding:12px; border-radius:12px; border:1px solid var(--border-color);"></div>
+
+      <div class="mt-2">
+        <h3 class="card-title" style="font-size:0.92rem;">ML Risk Reasons</h3>
+        <ul id="drawerReasonsList" class="reasons-list"></ul>
+      </div>
+
+      <div class="mt-2" style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" id="drawerConfirmFraudBtn" class="btn btn-danger btn-sm" style="flex:1;">Confirm Fraud</button>
+        <button type="button" id="drawerMarkGenuineBtn" class="btn btn-safe btn-sm" style="flex:1;">Mark Genuine</button>
+      </div>
+
+      <div class="mt-2">
+        <button type="button" id="drawerGenSummaryBtn" class="btn btn-primary btn-sm" style="width:100%;">Generate Case Summary (AI)</button>
+      </div>
+
+      <div id="drawerSummaryWrap" style="display:none;" class="mt-2">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-size:0.84rem;">Investigation Summary</strong>
+          <span id="drawerSummaryProvider" class="badge badge-neutral" style="font-size:0.68rem;">--</span>
+        </div>
+        <div id="drawerSummaryText" class="case-report-box"></div>
+        <div id="drawerSummaryDisc" class="ai-disclaimer">AI explanations are guidance, not a legal or financial verdict.</div>
+        <button type="button" id="drawerCopySummaryBtn" class="btn btn-outline btn-sm mt-1">Copy Report</button>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>UPI Shield</strong> · <span data-i18n="footer_proto">Educational prototype - no real money moves</span> ·
+        Helpline: <strong>1930</strong> ·
+        <a href="https://cybercrime.gov.in" target="_blank" rel="noopener">cybercrime.gov.in</a>
+      </div>
+      <div class="footer-actions">
+        <button type="button" class="btn btn-outline btn-sm" id="footerResetDemoBtn" data-i18n="reset_demo_btn">Reset demo data</button>
+        <button type="button" class="btn btn-outline btn-sm" id="openShortcutsBtn"><span class="kbd-hint">?</span> Shortcuts</button>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How It Works &amp; About – UPI Shield</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300E5C3' stroke-width='2'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z' fill='%23070B14'/%3E%3Cpath d='M9 12l2 2 4-4'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-page="about">
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        </span>
+        <span>UPI Shield</span>
+      </a>
+      <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html" data-i18n="nav_home">Home</a></li>
+        <li><a href="pay.html" data-i18n="nav_pay">Pay</a></li>
+        <li><a href="checker.html" data-i18n="nav_checker">Live Checker</a></li>
+        <li><a href="dashboard.html" data-i18n="nav_dashboard">Dashboard</a></li>
+        <li><a href="analyst.html" data-i18n="nav_analyst">Analyst Panel</a></li>
+        <li><a href="performance.html" data-i18n="nav_metrics">Model Metrics</a></li>
+        <li><a href="scam-analyzer.html" data-i18n="nav_scam">Scam Analyzer</a></li>
+        <li><a href="about.html" class="active" data-i18n="nav_about">How It Works</a></li>
+      </ul>
+      <div class="nav-controls">
+        <button id="navStatusPill" class="status-pill" type="button" title="Backend connection status">
+          <span class="status-pill-dot" aria-hidden="true"></span>
+          <span id="navStatusText" data-i18n="status_demo">Demo mode</span>
+        </button>
+        <select id="langSwitcher" class="lang-select" aria-label="Language">
+          <option value="en">EN · English</option>
+          <option value="hi">HI · हिन्दी</option>
+          <option value="kn">KN · ಕನ್ನಡ</option>
+        </select>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle dark or light theme">☀️</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="offlineBanner" class="offline-banner" role="status" aria-live="polite">
+    <div class="demo-badge-pill">
+      <span data-i18n="demo_banner">Demo mode: showing sample results. Run the backend locally for live ML scoring.</span>
+      <button type="button" id="retryBackendBtn" data-i18n="retry_live">Retry Live</button>
+    </div>
+  </div>
+
+  <main class="container page-enter">
+    <div class="page-header">
+      <div>
+        <h1 data-i18n="about_title">How UPI Shield Works &amp; Architecture</h1>
+        <p data-i18n="about_sub">An honest, open educational prototype separating deterministic ML fraud decisions from the multilingual LLM explanation layer.</p>
+      </div>
+    </div>
+
+    <!-- Animated Inline SVG System Architecture Diagram -->
+    <section class="card">
+      <h2 class="card-title">End-to-End Real-Time Pipeline Architecture</h2>
+      <p class="card-subtitle">
+        <strong>Strict Separation of Concerns:</strong> Only the hybrid ML ensemble (XGBoost + Isolation Forest) makes the Approve / Verify / Block decision. The LLM layer translates reasons for users and analysts — never overriding the ML verdict.
+      </p>
+
+      <div class="arch-svg-wrap">
+        <svg viewBox="0 0 980 350" style="width:100%; min-width:700px; height:auto;" role="img" aria-label="UPI Shield architecture pipeline from Payment Request through Feature Extraction, XGBoost plus Isolation Forest, Risk Score, Decision Engine, Approve Verify Block, LLM Explanation and Analyst Feedback Loop">
+          <defs>
+            <linearGradient id="nodeGlow" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#00E5C3" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="#3B82F6" stop-opacity="0.22" />
+            </linearGradient>
+            <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 Z" fill="#00E5C3" />
+            </marker>
+          </defs>
+
+          <!-- Main Pipeline Arrows (animated dash flow) -->
+          <line x1="150" y1="68" x2="195" y2="68" stroke="#00E5C3" stroke-width="2" class="arch-flow-line" marker-end="url(#arrowHead)" />
+          <line x1="340" y1="68" x2="385" y2="68" stroke="#00E5C3" stroke-width="2" class="arch-flow-line" marker-end="url(#arrowHead)" />
+          <line x1="560" y1="68" x2="605" y2="68" stroke="#00E5C3" stroke-width="2" class="arch-flow-line" marker-end="url(#arrowHead)" />
+          <line x1="745" y1="68" x2="790" y2="68" stroke="#00E5C3" stroke-width="2" class="arch-flow-line" marker-end="url(#arrowHead)" />
+
+          <!-- Branch Down from Decision Engine to Outcomes -->
+          <path d="M875,104 L875,146 L520,146 L520,174" fill="none" stroke="#22C55E" stroke-width="2" class="arch-flow-line" marker-end="url(#arrowHead)" />
+          <path d="M875,104 L875,146 L700,146 L700,174" fill="none" stroke="#F59E0B" stroke-width="2" class="arch-flow-line" marker-end="url(#arrowHead)" />
+          <path d="M875,104 L875,174" fill="none" stroke="#EF4444" stroke-width="2" class="arch-flow-line" marker-end="url(#arrowHead)" />
+
+          <!-- LLM Explanation & Feedback Loop Arrows -->
+          <path d="M675,104 L675,260 L495,260" fill="none" stroke="#3B82F6" stroke-width="2" class="arch-flow-line" marker-end="url(#arrowHead)" />
+          <path d="M875,232 L875,295 L265,295 L265,106" fill="none" stroke="#F59E0B" stroke-width="1.8" class="arch-flow-line" marker-end="url(#arrowHead)" />
+
+          <!-- Top Row Nodes -->
+          <rect x="15" y="32" width="135" height="72" rx="12" fill="var(--bg-card-solid)" stroke="var(--border-strong)" stroke-width="1.5" />
+          <text x="82" y="62" text-anchor="middle" fill="var(--text-primary)" font-size="12.5" font-weight="700">Payment Request</text>
+          <text x="82" y="82" text-anchor="middle" fill="var(--text-muted)" font-size="10.5">QR / UPI ID / Phone</text>
+
+          <rect x="195" y="32" width="145" height="72" rx="12" fill="var(--bg-card-solid)" stroke="var(--border-strong)" stroke-width="1.5" />
+          <text x="267" y="62" text-anchor="middle" fill="var(--text-primary)" font-size="12.5" font-weight="700">Feature Extraction</text>
+          <text x="267" y="82" text-anchor="middle" fill="var(--text-muted)" font-size="10.5">Impute · Scale · Encode</text>
+
+          <rect x="385" y="26" width="175" height="84" rx="12" fill="url(#nodeGlow)" stroke="#00E5C3" stroke-width="1.8" />
+          <text x="472" y="56" text-anchor="middle" fill="var(--text-primary)" font-size="12.5" font-weight="800">XGBoost + IsoForest</text>
+          <text x="472" y="75" text-anchor="middle" fill="var(--accent)" font-size="10.5" font-weight="600">70% Supervised · 30% Anomaly</text>
+          <text x="472" y="92" text-anchor="middle" fill="var(--text-muted)" font-size="10">TreeSHAP Contributions</text>
+
+          <rect x="605" y="32" width="140" height="72" rx="12" fill="var(--bg-card-solid)" stroke="var(--border-strong)" stroke-width="1.5" />
+          <text x="675" y="62" text-anchor="middle" fill="var(--text-primary)" font-size="12.5" font-weight="700">Risk Score (0–100)</text>
+          <text x="675" y="82" text-anchor="middle" fill="var(--text-muted)" font-size="10.5">Top 3–5 ML Reasons</text>
+
+          <rect x="790" y="32" width="170" height="72" rx="12" fill="url(#nodeGlow)" stroke="#3B82F6" stroke-width="1.8" />
+          <text x="875" y="62" text-anchor="middle" fill="var(--text-primary)" font-size="12.5" font-weight="800">Decision Engine</text>
+          <text x="875" y="82" text-anchor="middle" fill="var(--text-secondary)" font-size="10.5">&lt;30 · 30–70 · &gt;70</text>
+
+          <!-- Three Outcome Pills -->
+          <rect x="455" y="176" width="130" height="52" rx="11" fill="rgba(34,197,94,0.16)" stroke="#22C55E" stroke-width="1.6" />
+          <text x="520" y="199" text-anchor="middle" fill="#4ADE80" font-size="12" font-weight="800">APPROVE</text>
+          <text x="520" y="216" text-anchor="middle" fill="var(--text-secondary)" font-size="10">Instant Simulated Pay</text>
+
+          <rect x="635" y="176" width="130" height="52" rx="11" fill="rgba(245,158,11,0.16)" stroke="#F59E0B" stroke-width="1.6" />
+          <text x="700" y="199" text-anchor="middle" fill="#FBBF24" font-size="12" font-weight="800">VERIFY</text>
+          <text x="700" y="216" text-anchor="middle" fill="var(--text-secondary)" font-size="10">6-Box Mock OTP Step</text>
+
+          <rect x="810" y="176" width="130" height="52" rx="11" fill="rgba(239,68,68,0.16)" stroke="#EF4444" stroke-width="1.6" />
+          <text x="875" y="199" text-anchor="middle" fill="#F87171" font-size="12" font-weight="800">BLOCK</text>
+          <text x="875" y="216" text-anchor="middle" fill="var(--text-secondary)" font-size="10">Halted → Analyst Queue</text>
+
+          <!-- LLM Explanation Node & Feedback Label -->
+          <rect x="295" y="232" width="195" height="56" rx="11" fill="rgba(59,130,246,0.16)" stroke="#3B82F6" stroke-width="1.6" />
+          <text x="392" y="256" text-anchor="middle" fill="var(--text-primary)" font-size="12" font-weight="700">LLM Explanation Layer</text>
+          <text x="392" y="274" text-anchor="middle" fill="var(--text-secondary)" font-size="10">PII Masked · EN / HI / KN</text>
+
+          <!-- Scam Analyzer Separate Branch -->
+          <rect x="15" y="232" width="215" height="56" rx="11" fill="var(--bg-card-solid)" stroke="var(--border-strong)" stroke-width="1.4" />
+          <text x="122" y="256" text-anchor="middle" fill="var(--text-primary)" font-size="11.5" font-weight="700">Scam Message Analyzer</text>
+          <text x="122" y="274" text-anchor="middle" fill="var(--text-muted)" font-size="10">SMS / WhatsApp → Safe/Scam</text>
+
+          <text x="580" y="316" text-anchor="middle" fill="#FBBF24" font-size="11" font-weight="700">Closed-Loop Analyst Feedback &amp; Retraining Demo (Persistent DB)</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Existing Real-World Systems in India -->
+    <section class="mt-3 reveal">
+      <h2 class="card-title" style="font-size:1.3rem; margin-bottom:12px;">Existing Fraud Monitoring Systems in India</h2>
+      <div class="grid-3">
+        <article class="card">
+          <span class="badge badge-neutral">Network Layer</span>
+          <h3 class="card-title mt-1">NPCI UPI Fraud Monitoring</h3>
+          <p class="card-subtitle" style="margin:0;">
+            NPCI operates network-wide fraud risk monitoring (FRM), SIM/device binding, first-time payee cooling limits, and velocity caps across Indian banks. As closed banking infrastructure, individual risk reasons are not exposed to end users.
+          </p>
+        </article>
+        <article class="card">
+          <span class="badge badge-neutral">Banking / Mule Layer</span>
+          <h3 class="card-title mt-1">RBI's MuleHunter.AI</h3>
+          <p class="card-subtitle" style="margin:0;">
+            Developed by the Reserve Bank Innovation Hub (RBIH), MuleHunter.AI uses machine learning inside banks to identify mule accounts used to launder digital fraud proceeds, complementing transaction-level consumer alerts.
+          </p>
+        </article>
+        <article class="card">
+          <span class="badge badge-neutral">Consumer App Layer</span>
+          <h3 class="card-title mt-1">Payment-App Risk Checks</h3>
+          <p class="card-subtitle" style="margin:0;">
+            Consumer UPI apps warn users about unknown contacts and active screen-sharing tools. Binary allow/block rules can still trigger false alarms on legitimate high-value transfers without explaining why.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Project Objectives -->
+    <section class="card mt-3 reveal">
+      <h2 class="card-title">Educational Prototype Objectives</h2>
+      <ol style="margin:8px 0 0; padding-left:20px; display:grid; gap:8px; font-size:0.9rem; color:var(--text-secondary);">
+        <li>Demonstrate pre-settlement hybrid ML risk scoring (SMOTE-XGBoost + Isolation Forest) on synthetic Indian UPI patterns without moving real money.</li>
+        <li>Reduce false positives using a three-tier Approve / Verify (step-up mock OTP) / Block decision engine instead of binary hard blocks.</li>
+        <li>Explain every decision transparently using exact TreeSHAP contributions paired with a privacy-masked multilingual LLM layer (English, Hindi, Kannada).</li>
+        <li>Evaluate imbalanced fraud models honestly using Precision, Recall, F1-Score, PR-AUC, ROC-AUC, and Confusion Matrix rather than misleading accuracy alone.</li>
+        <li>Provide a human-in-the-loop Analyst Panel with server-enforced admin sign-in, persistent feedback storage, and retraining-demo metrics comparison.</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>UPI Shield</strong> · <span data-i18n="footer_proto">Educational prototype - no real money moves</span> ·
+        Helpline: <strong>1930</strong> ·
+        <a href="https://cybercrime.gov.in" target="_blank" rel="noopener">cybercrime.gov.in</a>
+      </div>
+      <div class="footer-actions">
+        <button type="button" class="btn btn-outline btn-sm" id="footerResetDemoBtn" data-i18n="reset_demo_btn">Reset demo data</button>
+        <button type="button" class="btn btn-outline btn-sm" id="openShortcutsBtn"><span class="kbd-hint">?</span> Shortcuts</button>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

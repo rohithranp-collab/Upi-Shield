@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Simulated UPI Pay sandbox with QR scanning, mock directory lookup, ₹50,000 demo wallet, and pre-payment AI fraud check." />
+  <title>Simulated UPI Pay – UPI Shield</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300E5C3' stroke-width='2'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z' fill='%23070B14'/%3E%3Cpath d='M9 12l2 2 4-4'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- QR scanner & generator loaded ONLY on pay.html with defer -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+</head>
+<body data-page="pay">
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        </span>
+        <span>UPI Shield</span>
+      </a>
+      <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html" data-i18n="nav_home">Home</a></li>
+        <li><a href="pay.html" class="active" data-i18n="nav_pay">Pay</a></li>
+        <li><a href="checker.html" data-i18n="nav_checker">Live Checker</a></li>
+        <li><a href="dashboard.html" data-i18n="nav_dashboard">Dashboard</a></li>
+        <li><a href="analyst.html" data-i18n="nav_analyst">Analyst Panel</a></li>
+        <li><a href="performance.html" data-i18n="nav_metrics">Model Metrics</a></li>
+        <li><a href="scam-analyzer.html" data-i18n="nav_scam">Scam Analyzer</a></li>
+        <li><a href="about.html" data-i18n="nav_about">How It Works</a></li>
+      </ul>
+      <div class="nav-controls">
+        <button id="navStatusPill" class="status-pill" type="button" title="Backend connection status">
+          <span class="status-pill-dot" aria-hidden="true"></span>
+          <span id="navStatusText" data-i18n="status_demo">Demo mode</span>
+        </button>
+        <select id="langSwitcher" class="lang-select" aria-label="Language">
+          <option value="en">EN · English</option>
+          <option value="hi">HI · हिन्दी</option>
+          <option value="kn">KN · ಕನ್ನಡ</option>
+        </select>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle dark or light theme">☀️</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Always-Visible Simulation Banner -->
+  <div class="sim-pay-banner" role="note">
+    <strong data-i18n="sim_pay_notice">Demo mode: simulated payments, no real money is moved.</strong>
+    <span data-i18n="never_pin_note">Never enter a real UPI PIN, bank password, or real OTP.</span>
+  </div>
+
+  <!-- Demo Mode Backend Fallback Badge -->
+  <div id="offlineBanner" class="offline-banner" role="status" aria-live="polite">
+    <div class="demo-badge-pill">
+      <span data-i18n="demo_banner">Demo mode: showing sample results. Run the backend locally for live ML scoring.</span>
+      <button type="button" id="retryBackendBtn" data-i18n="retry_live">Retry Live</button>
+    </div>
+  </div>
+
+  <main class="container page-enter">
+    <!-- Optional Guided 3-Step Demo Walkthrough Bar -->
+    <section id="guidedDemoBar" class="guided-demo-bar" aria-live="polite">
+      <div>
+        <span class="badge badge-approve" id="guidedStepTag">Guided Demo · Step 1 of 3</span>
+        <strong id="guidedStepTitle" style="display:block; margin-top:4px;">Test a Normal Friend Payment (Approve)</strong>
+        <span id="guidedStepHint" style="font-size:0.84rem; color:var(--text-secondary);">Click "Load Step" to scan Priya Nair's QR (₹450), then press Check Fraud Risk &amp; Pay.</span>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" id="guidedActionBtn" class="btn btn-primary btn-sm">▶ Load Step 1</button>
+        <button type="button" id="guidedNextBtn" class="btn btn-outline btn-sm">Next Step →</button>
+        <button type="button" id="guidedCloseBtn" class="btn btn-outline btn-sm" aria-label="Close guided demo">✕</button>
+      </div>
+    </section>
+
+    <!-- Mock Wallet Header Card -->
+    <section class="wallet-hero-card">
+      <div>
+        <div class="wallet-tag" data-i18n="wallet_tag">SIMULATED DEMO WALLET · NO REAL MONEY</div>
+        <div class="wallet-balance" id="walletBalanceDisplay">₹50,000.00</div>
+        <div class="wallet-sub mono" id="walletHolderDisplay">Aarav Sharma · aarav.sharma@okhdfcbank · Starting ₹50,000</div>
+      </div>
+      <div class="wallet-actions">
+        <button type="button" id="startGuidedFromPayBtn" class="btn btn-outline btn-sm">✨ Guided Demo</button>
+        <button type="button" id="openMyQrBtn" class="btn btn-primary btn-sm" data-i18n="generate_my_qr">Generate My QR</button>
+        <button type="button" id="resetWalletBtn" class="btn btn-secondary btn-sm" data-i18n="reset_wallet">Reset Demo (₹50,000)</button>
+      </div>
+    </section>
+
+    <div class="grid-2 mt-3">
+      <!-- Left: Phone-Style UPI Payment Card -->
+      <section class="upi-phone-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+          <div>
+            <h1 class="card-title" style="font-size:1.2rem; margin:0;" data-i18n="pay_title">Send Simulated UPI Payment</h1>
+            <p class="card-subtitle" style="margin:2px 0 0;" data-i18n="pay_sub">AI checks every payment before simulated funds move.</p>
+          </div>
+          <span class="badge badge-neutral">Pre-Check On</span>
+        </div>
+
+        <!-- Recent Contacts as Avatar Chips -->
+        <div style="font-size:0.74rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px;">
+          Quick Contacts (Mock Directory)
+        </div>
+        <div class="avatar-contacts" role="list">
+          <button type="button" class="avatar-chip" data-sample-qr="friend">
+            <span class="avatar-circle">PN</span><span>Priya Nair</span>
+          </button>
+          <button type="button" class="avatar-chip" data-sample-qr="merchant">
+            <span class="avatar-circle" style="background:linear-gradient(135deg,#f59e0b,#ef4444);">ED</span><span>Electro Deals</span>
+          </button>
+          <button type="button" class="avatar-chip" data-sample-qr="scam">
+            <span class="avatar-circle" style="background:linear-gradient(135deg,#ef4444,#b91c1c); color:#fff;">!</span><span>Cashback Scam</span>
+          </button>
+          <button type="button" class="avatar-chip" data-quick-contact="freshmart@okaxis">
+            <span class="avatar-circle">FM</span><span>FreshMart</span>
+          </button>
+        </div>
+
+        <!-- 3 Receiver Selector Tabs -->
+        <div class="pay-tabs" role="tablist">
+          <button type="button" class="pay-tab active" data-pay-tab="QR" role="tab" aria-selected="true" data-i18n="tab_qr">Scan QR</button>
+          <button type="button" class="pay-tab" data-pay-tab="UPI_ID" role="tab" aria-selected="false" data-i18n="tab_upi">UPI ID</button>
+          <button type="button" class="pay-tab" data-pay-tab="PHONE" role="tab" aria-selected="false" data-i18n="tab_phone">Mobile Number</button>
+        </div>
+
+        <!-- TAB A: Scan QR -->
+        <div id="tabPanelQR" class="pay-tab-panel active">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+            <button type="button" id="startCameraBtn" class="btn btn-primary btn-sm">Start Camera Scan</button>
+            <button type="button" id="stopCameraBtn" class="btn btn-outline btn-sm" style="display:none;">Stop Camera</button>
+            <label for="qrImageUpload" class="btn btn-outline btn-sm" style="cursor:pointer;">Upload QR Image</label>
+            <input type="file" id="qrImageUpload" accept="image/*" style="display:none;" />
+          </div>
+          <div id="qrReaderBox" class="qr-reader-box" style="display:none;"></div>
+          <div id="qrScanStatus" aria-live="polite" style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:10px;"></div>
+
+          <div style="font-size:0.74rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:8px;">
+            3 Sample Test QR Codes (Scan, Download PNG, or Tap Use)
+          </div>
+          <div class="sample-qr-grid">
+            <div class="sample-qr-card">
+              <div class="qr-canvas-holder" id="sampleQrFriend"></div>
+              <span class="badge badge-approve" style="font-size:0.66rem;">Normal Friend</span>
+              <strong>Priya Nair</strong>
+              <small class="mono">₹450 · 680d old</small>
+              <div class="sample-qr-btns">
+                <button type="button" class="btn btn-primary btn-sm" data-sample-qr="friend">Use</button>
+                <button type="button" class="btn btn-outline btn-sm" data-download-qr="sampleQrFriend" data-filename="normal-friend-qr.png">PNG</button>
+              </div>
+            </div>
+
+            <div class="sample-qr-card">
+              <div class="qr-canvas-holder" id="sampleQrMerchant"></div>
+              <span class="badge badge-verify" style="font-size:0.66rem;">1st-Time Merchant</span>
+              <strong>Electro Deals</strong>
+              <small class="mono">₹6,200 · 22d old</small>
+              <div class="sample-qr-btns">
+                <button type="button" class="btn btn-warn btn-sm" data-sample-qr="merchant">Use</button>
+                <button type="button" class="btn btn-outline btn-sm" data-download-qr="sampleQrMerchant" data-filename="first-time-merchant-qr.png">PNG</button>
+              </div>
+            </div>
+
+            <div class="sample-qr-card">
+              <div class="qr-canvas-holder" id="sampleQrScam"></div>
+              <span class="badge badge-block" style="font-size:0.66rem;">Scam QR</span>
+              <strong>Cashback Claim</strong>
+              <small class="mono">₹24,500 · 2d old</small>
+              <div class="sample-qr-btns">
+                <button type="button" class="btn btn-danger btn-sm" data-sample-qr="scam">Use</button>
+                <button type="button" class="btn btn-outline btn-sm" data-download-qr="sampleQrScam" data-filename="scam-qr.png">PNG</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB B: Enter UPI ID -->
+        <div id="tabPanelUPI_ID" class="pay-tab-panel">
+          <div class="form-group">
+            <label for="upiLookupInput">Receiver UPI ID (format: name@bank)</label>
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="upiLookupInput" class="form-control mono" placeholder="e.g., priya.nair@okhdfcbank" />
+              <button type="button" id="upiLookupBtn" class="btn btn-primary btn-sm">Verify</button>
+            </div>
+          </div>
+          <div id="upiLookupStatus" class="lookup-status" aria-live="polite"></div>
+          <div class="quick-chips mt-1">
+            <span style="font-size:0.74rem; color:var(--text-muted);">Mock directory:</span>
+            <button type="button" class="chat-chip mono" data-quick-upi="priya.nair@okhdfcbank">priya.nair@okhdfcbank</button>
+            <button type="button" class="chat-chip mono" data-quick-upi="electro.deals@okicici">electro.deals@okicici</button>
+            <button type="button" class="chat-chip mono" data-quick-upi="kyc.update99@ybl">kyc.update99@ybl</button>
+          </div>
+        </div>
+
+        <!-- TAB C: Enter Mobile Number -->
+        <div id="tabPanelPHONE" class="pay-tab-panel">
+          <div class="form-group">
+            <label for="phoneLookupInput">10-Digit Mobile Number (30 Mock Users)</label>
+            <div style="display:flex; gap:8px;">
+              <input type="tel" id="phoneLookupInput" class="form-control mono" maxlength="10" placeholder="e.g., 9876543210" />
+              <button type="button" id="phoneLookupBtn" class="btn btn-primary btn-sm">Lookup</button>
+            </div>
+          </div>
+          <div id="phoneLookupStatus" class="lookup-status" aria-live="polite"></div>
+          <div class="quick-chips mt-1">
+            <span style="font-size:0.74rem; color:var(--text-muted);">Try numbers:</span>
+            <button type="button" class="chat-chip mono" data-quick-phone="9876543210">9876543210 (Priya)</button>
+            <button type="button" class="chat-chip mono" data-quick-phone="9845123401">9845123401 (Store)</button>
+            <button type="button" class="chat-chip mono" data-quick-phone="9123456700">9123456700 (Scam)</button>
+            <button type="button" class="chat-chip mono" data-quick-phone="9999900000">9999900000 (Unregistered)</button>
+          </div>
+        </div>
+
+        <hr style="border:none; border-top:1px solid var(--border-color); margin:16px 0;" />
+
+        <!-- Selected Receiver Summary -->
+        <div id="selectedReceiverBox" class="receiver-pill-box">
+          <div>
+            <strong id="payReceiverNameDisplay">Priya Nair</strong>
+            <div style="font-size:0.79rem; color:var(--text-secondary);">
+              <code id="payReceiverUpiDisplay">priya.nair@okhdfcbank</code> ·
+              <span id="payReceiverMetaDisplay">Known contact · Account age 680 days</span>
+            </div>
+          </div>
+          <span id="payMethodBadge" class="badge badge-neutral">QR</span>
+        </div>
+
+        <!-- Keypad-Style Amount Box + Payment Form -->
+        <form id="payForm" class="mt-2" novalidate>
+          <div class="amount-hero-box">
+            <label for="payAmount" style="font-size:0.74rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.06em;">Enter Simulated Amount</label>
+            <div class="amount-hero-input-wrap">
+              <span class="amount-currency" aria-hidden="true">₹</span>
+              <input type="number" id="payAmount" class="amount-hero-input" min="1" max="500000" step="1" value="450" required aria-label="Payment amount in INR" />
+            </div>
+            <div class="amount-quick-chips">
+              <button type="button" class="chat-chip mono" data-quick-amt="250">+₹250</button>
+              <button type="button" class="chat-chip mono" data-quick-amt="450">₹450</button>
+              <button type="button" class="chat-chip mono" data-quick-amt="2000">₹2,000</button>
+              <button type="button" class="chat-chip mono" data-quick-amt="6200">₹6,200</button>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="payNote">Payment Note</label>
+              <input type="text" id="payNote" class="form-control" maxlength="160" placeholder="e.g., Coffee split" value="Coffee split" />
+            </div>
+            <div class="form-group">
+              <label for="payCity">Transaction City</label>
+              <select id="payCity" class="form-control">
+                <option value="Bengaluru" selected>Bengaluru</option>
+                <option value="Mumbai">Mumbai</option>
+                <option value="Delhi">Delhi</option>
+                <option value="Hyderabad">Hyderabad</option>
+                <option value="Chennai">Chennai</option>
+                <option value="Pune">Pune</option>
+                <option value="Unknown/VPN">Unknown / VPN Masked</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="payDevice">Device</label>
+              <select id="payDevice" class="form-control">
+                <option value="Android" selected>Android Phone</option>
+                <option value="iOS">iOS iPhone</option>
+                <option value="Web_Emulator">Web Emulator</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="payFormError" class="form-error" role="alert"></div>
+
+          <button type="submit" id="paySubmitBtn" class="btn btn-primary mt-2" style="width:100%;" data-i18n="pay_submit_btn">
+            Check Fraud Risk &amp; Pay (Simulated)
+          </button>
+        </form>
+      </section>
+
+      <!-- Right: Animated AI Security Check, Risk Gauge, 6-Box OTP & Receipts -->
+      <section class="card" aria-live="polite">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+          <div>
+            <h2 class="card-title" data-i18n="ai_security_check">AI Security Check</h2>
+            <p class="card-subtitle" style="margin:0;">Hybrid ML decision runs before simulated wallet debit</p>
+          </div>
+          <span id="payDecisionBadge" class="badge badge-neutral badge-lg">READY</span>
+        </div>
+
+        <!-- Animated Scanning Shield Stage -->
+        <div id="payScanOverlay" class="ai-scan-overlay">
+          <div class="scan-shield-ring" aria-hidden="true">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12h6"/></svg>
+          </div>
+          <strong style="margin-top:14px; font-size:1rem;">Scanning Payment with Hybrid ML...</strong>
+          <span style="font-size:0.82rem; color:var(--text-secondary);">Evaluating XGBoost + Isolation Forest + receiver age &amp; spend velocity</span>
+        </div>
+
+        <!-- Circular Risk Gauge -->
+        <div id="payResultBody">
+          <div class="gauge-wrap">
+            <svg class="gauge-svg" viewBox="0 0 220 125" aria-label="Payment fraud risk gauge">
+              <path class="gauge-bg" d="M 20 110 A 90 90 0 0 1 200 110" />
+              <path id="payGaugeFill" class="gauge-fill" d="M 20 110 A 90 90 0 0 1 200 110" />
+              <text id="payGaugeText" x="110" y="92" text-anchor="middle" class="gauge-score-text">0</text>
+              <text x="110" y="114" text-anchor="middle" class="gauge-sub-text">RISK SCORE (0–100)</text>
+            </svg>
+          </div>
+
+          <!-- Outcome 1: APPROVE Animated Checkmark & Receipt -->
+          <div id="paySuccessBox" class="pay-outcome-box outcome-success" style="display:none; text-align:center;">
+            <svg class="check-svg" viewBox="0 0 52 52" aria-hidden="true">
+              <circle class="check-circle" cx="26" cy="26" r="24" />
+              <path class="check-mark" d="M15 27l7 7 15-15" />
+            </svg>
+            <h3>Simulated Payment Successful</h3>
+            <p id="paySuccessSummary" style="margin:6px 0 0; font-size:0.88rem;"></p>
+            <div class="receipt-meta-grid" style="text-align:left;">
+              <div><small>Simulated Txn ID</small><strong class="mono" id="paySuccessTxRef">UPI2026DEMO</strong></div>
+              <div><small>Updated Mock Balance</small><strong class="mono" id="paySuccessBalance">₹50,000.00</strong></div>
+            </div>
+            <div class="upi-deeplink-box mt-2">
+              <a id="openRealUpiAppBtn" href="#" class="btn btn-outline btn-sm">Open in Google Pay / PhonePe</a>
+              <small style="display:block; margin-top:6px; color:var(--text-muted);">
+                Optional mobile deep link (<code>upi://pay</code>). Any real payment occurs strictly inside your own UPI app.
+              </small>
+            </div>
+          </div>
+
+          <!-- Outcome 2: VERIFY 6-Box Mock OTP + Countdown -->
+          <div id="payVerifyBox" class="otp-box" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <h4>Medium Risk — Mock OTP Verification</h4>
+              <span class="badge badge-warn mono" id="payOtpCountdown">00:60</span>
+            </div>
+            <p style="margin:4px 0 0; font-size:0.85rem;">
+              Enter any 6 digits (<strong>Demo OTP: 123456</strong>) to simulate step-up confirmation. <em>Never enter a real bank OTP here.</em>
+            </p>
+            <div class="otp-6-grid" id="payOtp6Grid" aria-label="6-digit simulated OTP">
+              <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" aria-label="OTP digit 1" />
+              <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" aria-label="OTP digit 2" />
+              <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" aria-label="OTP digit 3" />
+              <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" aria-label="OTP digit 4" />
+              <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" aria-label="OTP digit 5" />
+              <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" aria-label="OTP digit 6" />
+            </div>
+            <div class="otp-input-row">
+              <button type="button" id="payFillDemoOtpBtn" class="btn btn-outline btn-sm">Auto-fill 123456</button>
+              <button type="button" id="payConfirmOtpBtn" class="btn btn-safe btn-sm">Confirm &amp; Pay</button>
+              <button type="button" id="payCancelOtpBtn" class="btn btn-danger btn-sm">Cancel</button>
+            </div>
+            <div id="payOtpError" role="alert" style="margin-top:6px; font-size:0.82rem; color:var(--danger-text); font-weight:600;"></div>
+          </div>
+
+          <!-- Outcome 3: BLOCK Red Warning Screen -->
+          <div id="payBlockedBox" class="pay-outcome-box outcome-blocked" style="display:none;">
+            <h3>Payment Blocked Before Money Moved</h3>
+            <p id="payBlockedSummary" style="margin:6px 0 8px; font-size:0.88rem;"></p>
+            <div style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:10px;">
+              <strong>Safety Advice:</strong> Never pay or enter a UPI PIN to receive cashback, refunds, or KYC updates. Report real scams at <strong>1930</strong> or <strong>cybercrime.gov.in</strong>.
+            </div>
+            <a href="analyst.html" class="btn btn-danger btn-sm">Inspect Case in Analyst Panel →</a>
+          </div>
+
+          <!-- ML Risk Factor Chips & Reasons -->
+          <div class="mt-2">
+            <h3 class="card-title" style="font-size:0.94rem;">Why Was This Scored This Way? (ML Factors)</h3>
+            <ul id="payReasonsList" class="reasons-list">
+              <li>Select one of the 3 sample QRs, a UPI ID, or a mobile number and press <strong>Check Fraud Risk &amp; Pay</strong>.</li>
+            </ul>
+          </div>
+
+          <!-- Plain-Language LLM Explanation -->
+          <details id="payLlmDetails" class="llm-details" open style="display:none;">
+            <summary>
+              <span>Why was this flagged? (Plain-Language AI Explanation)</span>
+              <span id="payLlmProvider" class="badge badge-neutral" style="font-size:0.7rem;">Loading...</span>
+            </summary>
+            <div class="llm-details-body">
+              <p id="payLlmText" style="margin:10px 0 6px;"></p>
+              <div id="payLlmDisclaimer" class="ai-disclaimer">AI explanations are guidance, not a legal or financial verdict.</div>
+            </div>
+          </details>
+        </div>
+      </section>
+    </div>
+
+    <!-- Mock Wallet History Table -->
+    <section class="card mt-3">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <div>
+          <h2 class="card-title" style="margin-bottom:2px;">Simulated Wallet History</h2>
+          <p class="card-subtitle" style="margin:0;">Every approved, OTP-verified, and blocked simulated UPI attempt.</p>
+        </div>
+        <span id="walletHistoryCount" class="badge badge-neutral mono">0 transactions</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Simulated Txn ID</th>
+              <th>Receiver</th>
+              <th>Method</th>
+              <th>Note</th>
+              <th>Amount</th>
+              <th>Risk</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="walletHistoryBody">
+            <tr>
+              <td colspan="8">
+                <div class="empty-state">
+                  <div class="empty-state-icon">💳</div>
+                  <strong>No simulated payments yet</strong>
+                  <div style="font-size:0.82rem; margin-top:4px;">Pick one of the 3 sample QR codes above or start the Guided Demo to test Approve, Verify, and Block.</div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Generate My QR Modal -->
+  <div id="myQrModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="myQrModalTitle">
+    <div class="modal-card" style="max-width:460px; text-align:center;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2 id="myQrModalTitle" class="card-title" style="margin:0;">My Receive UPI QR (Simulated)</h2>
+        <button type="button" id="closeMyQrBtn" class="btn btn-outline btn-sm" aria-label="Close modal">✕</button>
+      </div>
+      <p style="font-size:0.84rem; color:var(--text-secondary); margin:0 0 12px;">
+        Simulated receive QR for <strong>Aarav Sharma</strong> (<code>aarav.sharma@okhdfcbank</code>). Receiving money NEVER requires a UPI PIN.
+      </p>
+      <div class="form-grid" style="text-align:left; margin-bottom:14px;">
+        <div class="form-group">
+          <label for="myQrAmount">Optional Amount (₹)</label>
+          <input type="number" id="myQrAmount" class="form-control mono" min="0" max="100000" placeholder="Any amount" />
+        </div>
+        <div class="form-group">
+          <label for="myQrNote">Optional Note</label>
+          <input type="text" id="myQrNote" class="form-control" placeholder="e.g., Lunch split" />
+        </div>
+      </div>
+      <div id="myQrCanvasWrap" class="my-qr-wrap"></div>
+      <div id="myQrUriPreview" class="mono" style="font-size:0.72rem; color:var(--text-muted); word-break:break-all; margin-top:10px;"></div>
+      <div class="mt-2">
+        <button type="button" id="downloadMyQrBtn" class="btn btn-primary btn-sm">Download QR PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>UPI Shield</strong> · <span data-i18n="footer_proto">Educational prototype - no real money moves</span> ·
+        Helpline: <strong>1930</strong> ·
+        <a href="https://cybercrime.gov.in" target="_blank" rel="noopener">cybercrime.gov.in</a>
+      </div>
+      <div class="footer-actions">
+        <button type="button" class="btn btn-outline btn-sm" id="footerResetDemoBtn" data-i18n="reset_demo_btn">Reset demo data</button>
+        <button type="button" class="btn btn-outline btn-sm" id="openShortcutsBtn"><span class="kbd-hint">?</span> Shortcuts</button>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
