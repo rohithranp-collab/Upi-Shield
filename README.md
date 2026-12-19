@@ -80,7 +80,7 @@ python -m backend.bootstrap
 uvicorn backend.main:app --reload --port 8000
 ```
 
-Open **[http://localhost:8000](http://localhost:8000)** in your browser!
+Open **(https://upi-shield-pearl.vercel.app/)** in your browser!
 
 ### 3. Run the Frontend Separately (Optional)
 If you want to run the frontend on a separate static server (or simply double-click `frontend/index.html` directly — CORS is enabled):
